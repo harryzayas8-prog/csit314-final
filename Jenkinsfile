@@ -1,5 +1,7 @@
 pipeline {
     agent any
+    tools { maven 'maven3' }
+
     stages {
         stage('Checkout') {
             steps {
@@ -19,14 +21,13 @@ pipeline {
         stage('Push to Nexus') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'nexus-creds',
-                                                  usernameVariable: 'NEXUS_USER',
-                                                  passwordVariable: 'NEXUS_PASS')]) {
-                    writeFile file: 'settings.xml', text: """<settings>
-<servers>
+                        usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+                    writeFile file: 'settings.xml', text: '''<settings>
+  <servers>
     <server><id>nexus-releases</id><username>${env.NEXUS_USER}</username><password>${env.NEXUS_PASS}</password></server>
     <server><id>nexus-snapshots</id><username>${env.NEXUS_USER}</username><password>${env.NEXUS_PASS}</password></server>
-</servers>
-</settings>"""
+  </servers>
+</settings>'''
                     sh 'mvn -B deploy -DskipTests -s settings.xml'
                 }
             }
